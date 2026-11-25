@@ -20,7 +20,7 @@ Todo funciona dentro del teléfono: no hay cuentas, nube ni envío de datos. El 
 
 ### Descargar el APK (recomendado)
 
-1. Descarga **[Antillamadas-Chile-v2.1.apk](https://github.com/Mxgsr/Antillamadas/releases/latest/download/Antillamadas-Chile-v2.1.apk)** desde la [página de Releases](https://github.com/Mxgsr/Antillamadas/releases/latest).
+1. Descarga **[Antillamadas-Chile-v2.2.apk](https://github.com/Mxgsr/Antillamadas/releases/download/v2.2/Antillamadas-Chile-v2.2.apk)** desde la [página de Releases](https://github.com/Mxgsr/Antillamadas/releases/latest).
 2. Ábrelo en el teléfono y permite instalar apps de fuentes externas cuando Android lo pida.
 
 El APK está firmado por el autor. Puedes comprobarlo con `apksigner verify --print-certs`; el SHA-256 del certificado debe ser `dd7e9ed0d74b234f9dad70f8df7329777970ddfcb813a2cea07518b12d20b91d`.
@@ -77,7 +77,7 @@ Toca **Agregar patrón o excepción** y elige:
 
 El **simulador instantáneo** te dice qué haría el filtro con cualquier número antes de que te llame.
 
-**Base comunitaria SpamChile (desde la v2.2):** opcional y apagada por defecto. Al activarla descarga la [lista pública de números reportados en Chile](https://github.com/racuna/SpamChile) y bloquea esos números. Solo se descarga cuando tocas *Actualizar lista*. Tus excepciones y tus contactos siempre tienen prioridad sobre ella.
+**Base comunitaria SpamChile (desde la v2.2):** opcional y apagada por defecto. Al activarla descarga la [lista pública de números reportados en Chile](https://github.com/racuna/SpamChile) y bloquea esos números. Se descarga al aceptar el aviso de consentimiento y cada vez que tocas *Actualizar lista*; nunca por su cuenta. Tus excepciones y tus contactos siempre tienen prioridad sobre ella.
 
 **Respaldo offline:** *Exportar* e *Importar* guardan o restauran tus reglas en un archivo `.json`, sin nube y sin incluir tu historial. Por seguridad, importar un respaldo no cambia la base comunitaria ni pausa la protección.
 
@@ -94,9 +94,9 @@ Cada llamada bloqueada con hora, motivo y cuántas veces insistió. Puedes busca
 ## Privacidad
 
 - Sin cuentas ni servidores propios. La app no envía tus datos a ninguna parte.
-- La única conexión a internet es la descarga opcional de la base comunitaria (desde la v2.2): solo por `https`, solo cuando tú la pides, y no envía ningún dato tuyo.
+- La única conexión a internet es la descarga opcional de la base comunitaria (desde la v2.2): solo por `https` y solo cuando tú la pides. No envía contactos, llamadas ni números; GitHub ve tu IP, igual que al abrir una página web.
 - Permisos: `READ_CONTACTS` (opcional, para no bloquear a tus contactos) e `INTERNET` (desde la v2.2, solo para esa descarga).
-- Para detectar call centers se guarda una huella anónima del inicio del número, no el número completo de quien llama.
+- Para detectar call centers se guardan, solo en tu teléfono, los primeros 5 dígitos y un hash recortado de cada número desconocido que no se bloqueó. No es anonimato fuerte: alguien con acceso a ese archivo podría deducir el número. El historial sí guarda completos los números bloqueados.
 - La copia de seguridad del sistema está desactivada para que los datos no salgan del teléfono.
 
 ## Desarrollo

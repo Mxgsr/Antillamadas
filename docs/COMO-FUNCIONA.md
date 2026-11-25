@@ -85,7 +85,7 @@ Paso a paso, en [`AntillamadasScreeningService.kt`](../app/src/main/kotlin/cl/an
 4. **Consulta la agenda** solo si activaste "Permitir siempre mis Contactos".
 5. **Le pide la decisión al motor** (`CallFilterEngine.evaluate`). Ver la sección 4.
 6. **Actúa:**
-   - `Allow` → deja sonar. Si el número no es un contacto, anota una huella anónima de sus primeros 5 dígitos (sirve para las sugerencias, sección 5.3).
+   - `Allow` → deja sonar. Si el número no es un contacto, anota sus primeros 5 dígitos y un hash recortado del número (sirve para las sugerencias, sección 5.3).
    - `Block` → guarda la llamada en el historial y responde con `setRejectCall(true)` y `setSkipNotification(true)`: cortada y sin aviso de llamada perdida.
 7. **Falla abierta (*fail-open*).** Todo está dentro de un `try/catch`. Si algo inesperado falla, la llamada **pasa**. Es preferible que suene un spam a perder la llamada del hospital. Fíjate también en que el `runCatching` alrededor de `recordBlockedCall` hace que, aunque el disco esté lleno, la llamada spam igual se corte.
 
@@ -163,7 +163,7 @@ Esto importa porque el servicio de llamadas y la pantalla pueden escribir al mis
 
 ### 5.3 Privacidad en los datos
 
-- **Sugerencias de call centers:** cuando entra una llamada desconocida que no se bloqueó, se guardan sus **primeros 5 dígitos** y una **huella SHA-256 recortada** del número, no el número completo. Si en 14 días aparecen al menos 2 huellas distintas con el mismo inicio, la pestaña Estadísticas sugiere bloquear ese prefijo ([`SpamStatsCalculator.kt`](../app/src/main/kotlin/cl/antillamadas/app/domain/SpamStatsCalculator.kt)).
+- **Sugerencias de call centers:** cuando entra una llamada desconocida que no se bloqueó, se guardan sus **primeros 5 dígitos** y una **huella SHA-256 recortada** del número, no el número completo. Ojo: no es anonimato fuerte, porque con 5 dígitos conocidos solo quedan 10 000 combinaciones por probar contra el hash. Si en 14 días aparecen al menos 2 huellas distintas con el mismo inicio, la pestaña Estadísticas sugiere bloquear ese prefijo ([`SpamStatsCalculator.kt`](../app/src/main/kotlin/cl/antillamadas/app/domain/SpamStatsCalculator.kt)).
 - **Límites:** máximo 1000 llamadas en el historial, 500 reglas propias y 256 KB por archivo importado. Los textos se limpian de caracteres de control. Así un archivo malicioso o un bug no puede llenar la memoria.
 - **Singleton:** `getInstance()` garantiza que la pantalla y el servicio usen **el mismo** repositorio. Si hubiera dos, cada uno tendría su propia copia en RAM y se desincronizarían.
 
@@ -254,10 +254,10 @@ Las pruebas de [`CallFilterEngineTest.kt`](../app/src/test/kotlin/cl/antillamada
 
 ## 10. Novedad v2.2: base comunitaria SpamChile
 
-> Estado al 30-10-2026: estos cambios están en tu carpeta **sin commitear**. La v2.1 publicada no los tiene.
+> Disponible desde la v2.2. La v2.1 no tiene esta función.
 
-- [`CommunitySpamSyncService.kt`](../app/src/main/kotlin/cl/antillamadas/app/data/CommunitySpamSyncService.kt) descarga un CSV público (`racuna/SpamChile` en GitHub, hoy unas 150 líneas), lo parsea, normaliza cada número y elimina duplicados.
-- **Viene apagada.** La primera vez que la activas aparece un diálogo de consentimiento. La descarga solo ocurre cuando tocas "Actualizar lista"; no hay sincronización automática.
+- [`CommunitySpamSyncService.kt`](../app/src/main/kotlin/cl/antillamadas/app/data/CommunitySpamSyncService.kt) descarga un CSV público (`racuna/SpamChile` en GitHub, unas 780 líneas y 700 números únicos en noviembre de 2026), lo parsea, normaliza cada número y elimina duplicados.
+- **Viene apagada.** La primera vez que la activas aparece un diálogo de consentimiento. La lista se descarga al aceptarlo y cada vez que tocas "Actualizar lista"; no hay sincronización automática.
 - La lista se guarda en el mismo JSON local (máximo 5000 números) y el motor la consulta en el paso 5b, **después** de tus excepciones y tus contactos. Una excepción tuya siempre gana a la lista comunitaria.
 - Protecciones de la descarga: solo `https` (también en las redirecciones), tiempo máximo de 8 s, tope de 2 MB y textos recortados a 40 caracteres.
 - Para esto la app ahora declara el permiso `INTERNET`.
@@ -332,7 +332,7 @@ Van de menor a mayor. Haz cada uno, corre las pruebas y prueba en el emulador.
 2. **Lee una prueba y rómpela a propósito.** En `CallFilterEngineTest.kt`, cambia `"600"` por `"601"` en una prueba del 600 y córrela. Mira cómo te avisa Gradle. Después déjala como estaba.
 3. **Escribe tu propia prueba.** Agrega una prueba que verifique que `PhoneNumberNormalizer.formatForDisplay("912345678")` devuelve `"+56 9 1234 5678"`.
 4. **Agrega un ajuste.** Crea en `FilterSettings` un ajuste nuevo (por ejemplo, bloquear números fijos de Santiago, que empiezan con `2`). Tendrás que tocar el modelo, el motor, el ViewModel y una pestaña: es el recorrido completo de una funcionalidad.
-5. **Mueve la lista comunitaria a un `Set`.** Hoy el motor busca con `communitySpamList.find { … }`, que recorre la lista entera en cada llamada. Con 150 números da igual; piensa qué cambiaría con 50 000.
+5. **Mueve la lista comunitaria a un `Set`.** Hoy el motor busca con `communitySpamList.find { … }`, que recorre la lista entera en cada llamada. Con 700 números da igual; piensa qué cambiaría con 50 000.
 
 ---
 

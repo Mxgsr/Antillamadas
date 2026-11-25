@@ -41,6 +41,7 @@ class CommunitySpamSyncServiceTest {
   fun `rechaza descargar la lista por http sin cifrar`() = runTest {
     val result = CommunitySpamSyncService.fetchAndParse("http://ejemplo.invalid/lista.csv")
 
-    assertTrue(result is CommunitySyncResult.Error)
+    // Verificamos el motivo: un host inexistente también daría Error aunque no se exigiera https.
+    assertTrue((result as CommunitySyncResult.Error).message.contains("https"))
   }
 }
