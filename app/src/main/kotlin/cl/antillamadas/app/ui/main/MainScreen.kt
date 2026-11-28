@@ -175,6 +175,7 @@ fun AntillamadasScreen(
 
   AntillamadasContent(
     storeData = storeData,
+    isSyncingCommunity = isSyncingCommunity,
     isRoleHeld = isRoleHeld,
     hasContactsPermission = hasContactsPermission,
     snackbarHostState = snackbarHostState,
